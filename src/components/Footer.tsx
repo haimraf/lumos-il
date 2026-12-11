@@ -7,7 +7,8 @@ import {
     Sparkles, Shield, Feather, Map,
     ScrollText, Zap, ArrowUp, Users, Library,
     MessageSquare, Castle, Wand2, HelpCircle, Swords, Volume2, VolumeX,
-    type LucideIcon
+    type LucideIcon,
+    Tv,
 } from "lucide-react";
 import { useUIState } from "@/context/UIContext";
 import { triggerAudioPlay } from "@/utils/audioTrigger";
@@ -111,6 +112,7 @@ export default function Footer() {
                             <FooterLink href="/great-hall" icon={MessageSquare} label="האולם הגדול" />
                             <FooterLink href="/library" icon={Library} label="הספרייה" />
                             <FooterLink href="/news" icon={ScrollText} label="הנביא היומי" />
+                            <FooterLink href="/series" icon={Tv} label="הסדרה של HBO" />
                             <FooterLink href="/map" icon={Map} label="מפת הקונדסאים" />
                             <FooterLink href="/rules" icon={Shield} label="חוקי הקהילה" />
                             <FooterLink href="/about" icon={Wand2} label="אודות" />

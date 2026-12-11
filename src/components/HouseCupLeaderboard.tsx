@@ -267,7 +267,9 @@ export default function HouseCupLeaderboard() {
 
             <div className="mt-5 flex flex-wrap gap-2">
               <SummaryChip label="פער לפסגה" value={`${leaderGap} נק׳`} color="#fbbf24" />
-              <SummaryChip label="מומנטום חם" value={`${topMomentumHouse.label} · ${topMomentumHouse.momentum} פעולות`} color="#6ee7b7" />
+              {topMomentumHouse.momentum > 0 && (
+                <SummaryChip label="מומנטום חם" value={`${topMomentumHouse.label} · ${topMomentumHouse.momentum} פעולות`} color="#6ee7b7" />
+              )}
               <SummaryChip
                 label="תרומתך"
                 value={ownHouseId ? `${profile?.points_contributed || 0} נק׳ · ${ownShare}% מהבית` : "התחברו כדי לראות השפעה"}
@@ -292,6 +294,7 @@ export default function HouseCupLeaderboard() {
                 </p>
               </div>
 
+              {topMomentumHouse.momentum > 0 && (
               <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                 <div className="flex items-center gap-2 text-white/70">
                   <Zap size={16} className="text-cyan-300" />
@@ -301,6 +304,7 @@ export default function HouseCupLeaderboard() {
                   {topMomentumHouse.label} היא הבית הפעיל ביותר כרגע עם {topMomentumHouse.momentum} פעולות שנרשמו ביומן הפעילות.
                 </p>
               </div>
+              )}
 
               <Link
                 href="/house-cup"
@@ -380,6 +384,7 @@ export default function HouseCupLeaderboard() {
                     </div>
                   </div>
 
+                  {house.momentum > 0 && (
                   <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
                     <div className="mb-2 flex items-center justify-between text-[11px] font-bold">
                       <span className="text-white/55">מומנטום</span>
@@ -398,6 +403,7 @@ export default function HouseCupLeaderboard() {
                     </div>
                     <p className="mt-2 text-xs text-white/45">{house.momentum} פעולות פעילות נרשמו לבית הזה ביממה האחרונה.</p>
                   </div>
+                  )}
 
                   <div className="mt-4 flex items-start justify-between gap-3 text-xs">
                     <div>
