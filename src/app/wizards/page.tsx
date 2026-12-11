@@ -139,7 +139,7 @@ export default function WizardsPage() {
     const loadProfiles = async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, full_name, email, house, role, avatar_url, status, is_ghost, created_at, user_groups(name, color)")
+        .select("id, full_name, house, role, avatar_url, status, is_ghost, created_at, user_groups(name, color)")
         .order("created_at", { ascending: false });
 
       if (!isMounted) return;

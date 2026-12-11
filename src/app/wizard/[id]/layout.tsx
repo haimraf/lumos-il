@@ -19,7 +19,7 @@ async function getProfile(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("full_name, email, house, avatar_url, role, wand_type, patronus")
+    .select("full_name, house, avatar_url, role, wand_type, patronus")
     .eq("id", id)
     .single();
   return data;

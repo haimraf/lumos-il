@@ -276,7 +276,7 @@ export default function ThreadViewPage() {
             // Select only columns that definitely exist in profiles • omit 'username' which may not exist
             const { data: postsData, error: postsError } = await supabase
                 .from('forum_posts')
-                .select(`*, profiles(house, role, wand_type, full_name, email, signature, patronus, avatar_url, year, gender, created_at, id, is_ghost, user_groups(name, color)), post_reactions(spell_type, user_id)`)
+                .select(`*, profiles(house, role, wand_type, full_name, signature, patronus, avatar_url, year, gender, created_at, id, is_ghost, user_groups(name, color)), post_reactions(spell_type, user_id)`)
                 .eq('thread_id', id)
                 .order('created_at', { ascending: true });
 
