@@ -835,7 +835,9 @@ export default function ForumsPage() {
                                             })}
                                         </div>
                                     ) : (
-                                        <p className="text-[10px] text-white/20 italic text-center py-2">אין מחוברים כעת</p>
+                                        <p className="text-[10px] text-white/50 italic text-center py-2">
+                                            {onlineCount > 0 ? `${onlineCount} אורחים בטירה כרגע` : "אין מחוברים כעת"}
+                                        </p>
                                     )}
                                 </div>
 
