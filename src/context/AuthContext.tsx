@@ -188,16 +188,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ) {
             const { data: clearedProfile, error: clearError } = await withTimeout<{ data: any; error: { message: string } | null }>(
               supabase
-                .from("profiles")
-                .update({
-                  status: "active",
-                  ban_reason: null,
-                  ban_expires_at: null,
-                })
-                .eq("id", userId)
-                .eq("status", "cooling")
-                .select("*")
-                .single(),
+                .rpc("clear_expired_cooling_secure")
+                .maybeSingle(),
               PROFILE_ENRICH_TIMEOUT_MS,
               "Cooling status refresh",
             );
