@@ -239,12 +239,12 @@ export default function MaraudersMasterMap() {
     const [postsResponse, threadsResponse, sortedResponse] = await Promise.all([
       supabase
         .from("forum_posts")
-        .select("id, created_at, user_id, thread_id, threads(id, title), profiles(id, full_name, email, house)")
+        .select("id, created_at, user_id, thread_id, threads(id, title), profiles(id, full_name, house)")
         .order("created_at", { ascending: false })
         .limit(4),
       supabase
         .from("threads")
-        .select("id, title, created_at, forums(slug), profiles(id, full_name, email, house)")
+        .select("id, title, created_at, forums(slug), profiles(id, full_name, house)")
         .order("created_at", { ascending: false })
         .limit(3),
       supabase
@@ -313,7 +313,7 @@ export default function MaraudersMasterMap() {
     if (profileIds.length > 0) {
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("id, full_name, email, house, user_groups(color)")
+        .select("id, full_name, house, user_groups(color)")
         .in("id", profileIds);
 
       const profileMap = new Map<string, { displayName: string; house: string | null; groupColor: string | null }>();

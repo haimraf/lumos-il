@@ -263,7 +263,7 @@ export default function GreatHall() {
 
             const { data } = await supabase
                 .from("messages")
-                .select("*, profiles(house, role, wand_type, full_name, email, signature, avatar_url, is_ghost, user_groups(name, color))")
+                .select("*, profiles(house, role, wand_type, full_name, signature, avatar_url, is_ghost, user_groups(name, color))")
                 .order("created_at", { ascending: false })
                 .limit(50);
 
@@ -283,7 +283,7 @@ export default function GreatHall() {
                 .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, async (payload) => {
                     const { data: m } = await supabase
                         .from("messages")
-                        .select("*, profiles(house, role, wand_type, full_name, email, signature, avatar_url, is_ghost, user_groups(name, color))")
+                        .select("*, profiles(house, role, wand_type, full_name, signature, avatar_url, is_ghost, user_groups(name, color))")
                         .eq("id", payload.new.id).single();
                     if (m && isMounted) setMessages(prev => [...prev, m as any]);
                 })
@@ -645,8 +645,6 @@ export default function GreatHall() {
                         let displayName = "קול מן הטירה";
                                 if (msg.profiles?.full_name && msg.profiles.full_name !== "Wizard") {
                                     displayName = msg.profiles.full_name;
-                                } else if (msg.profiles?.email) {
-                                    displayName = msg.profiles.email.split("@")[0];
                                 } else if (isMe) {
                                     displayName = myName;
                                 }

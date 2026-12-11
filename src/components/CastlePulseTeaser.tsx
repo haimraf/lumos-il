@@ -83,7 +83,7 @@ export default function CastlePulseTeaser() {
       if (actorIds.length > 0) {
         const { data: profiles } = await supabase
           .from("profiles")
-          .select("id, full_name, email")
+          .select("id, full_name")
           .in("id", actorIds);
 
         ((profiles as PulseProfileRow[] | null) || []).forEach((profile) => {

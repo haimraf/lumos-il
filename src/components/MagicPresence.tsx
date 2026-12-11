@@ -109,7 +109,6 @@ export default function MagicPresence() {
                     profile?.full_name?.trim() ||
                     session?.user?.user_metadata?.full_name ||
                     session?.user?.user_metadata?.name ||
-                    session?.user?.email?.split("@")[0] ||
                     "\u05d0\u05d5\u05e8\u05d7",
                 house: profile?.house || "Guest",
                 current_path: safePathname,
