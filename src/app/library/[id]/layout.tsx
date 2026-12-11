@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createClient as createServerClient } from "@/utils/supabase/server";
-import { getCanonicalUrl } from "@/lib/seo";
+import { getCanonicalUrl, htmlToPlainText } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -19,9 +19,7 @@ function normalizeProfile(profile: StoryProfile): StoryProfileRow | null {
   return Array.isArray(profile) ? profile[0] ?? null : profile;
 }
 
-function stripHtml(value: string | null | undefined) {
-  return String(value || "").replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
-}
+const stripHtml = htmlToPlainText;
 
 async function getStory(id: string) {
   const supabase = await createServerClient();

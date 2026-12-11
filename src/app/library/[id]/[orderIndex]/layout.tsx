@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { getCanonicalUrl } from "@/lib/seo";
+import { getCanonicalUrl, htmlToPlainText } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ id: string; orderIndex: string }>;
@@ -25,9 +25,7 @@ function normalizeStory(story: ChapterStory): ChapterStoryRow | null {
   return Array.isArray(story) ? story[0] ?? null : story;
 }
 
-function stripHtml(value: string | null | undefined) {
-  return String(value || "").replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim();
-}
+const stripHtml = htmlToPlainText;
 
 async function getChapter(id: string, orderIndex: string) {
   const supabase = await createClient();
