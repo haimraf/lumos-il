@@ -1129,14 +1129,14 @@ export default function AdminPanel() {
         const synced = await persistEventCatalog(currentCatalog, currentEvent);
         if (!synced) return;
 
-        const { error } = await supabase.rpc('distribute_event_rewards');
+        const { error } = await supabase.rpc('admin_distribute_event_rewards');
 
         const isMissingRpc = Boolean(
             error?.message
             && (
                 /Could not find the function/i.test(error.message)
                 || /schema cache/i.test(error.message)
-                || /function\s+public\.(distribute_event_rewards|distribute_passover_rewards).*does not exist/i.test(error.message)
+                || /function\s+public\.(admin_distribute_event_rewards|distribute_event_rewards|distribute_passover_rewards).*does not exist/i.test(error.message)
             ),
         );
         if (isMissingRpc) {
@@ -1215,7 +1215,7 @@ export default function AdminPanel() {
     const handleResetSeason = async () => {
         if (!confirm("⚠️ אזהרה: פעולה זו תאפס את כל נקודות הבתים. להמשיך?")) return;
         setIsResetting(true);
-        const { error } = await supabase.rpc('reset_house_cup');
+        const { error } = await supabase.rpc('admin_reset_house_cup');
         if (error) { sendOwl("שגיאה", error?.message || "", "error"); }
         else {
             triggerAudioPlay();
