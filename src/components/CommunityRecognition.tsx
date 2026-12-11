@@ -11,7 +11,6 @@ import {
   Map as MapIcon,
   ScrollText,
   Sparkles,
-  UserPlus,
   Users,
   WandSparkles,
   type LucideIcon,
@@ -66,21 +65,6 @@ function topHouseLabel(snapshot: CommunityRecognitionSnapshot | null) {
   if (!top || top.value <= 0) return "הבתים עדיין מתעוררים";
   const theme = getHouseVisualTheme(top.houseId);
   return `${theme?.palette.label || top.houseId} עם ${top.value} נקודות פעילות`;
-}
-
-function toneClasses(tone: WeeklyMapTrail["tone"]) {
-  switch (tone) {
-    case "emerald":
-      return "border-emerald-400/20 bg-emerald-500/10 text-emerald-100";
-    case "sky":
-      return "border-sky-400/20 bg-sky-500/10 text-sky-100";
-    case "violet":
-      return "border-violet-400/20 bg-violet-500/10 text-violet-100";
-    case "rose":
-      return "border-rose-400/20 bg-rose-500/10 text-rose-100";
-    default:
-      return "border-amber-400/20 bg-amber-500/10 text-amber-100";
-  }
 }
 
 function copyLabel(title: string) {
@@ -216,36 +200,6 @@ function WeeklyMaraudersMap({
   );
 }
 
-function InviteQuestCard({ compact }: { compact: boolean }) {
-  return (
-    <div className="rounded-[1.6rem] border border-cyan-400/18 bg-cyan-500/[0.07] p-4 text-right">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-400/10 text-cyan-100">
-          <UserPlus size={20} />
-        </div>
-        <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 font-cinzel text-[10px] font-black uppercase tracking-[0.2em] text-white/45">
-          Placeholder
-        </span>
-      </div>
-      <h3 className="font-cinzel text-lg font-black text-white">הביאו תלמיד חדש לטירה</h3>
-      <p className="mt-2 text-sm leading-relaxed text-white/58">
-        {compact
-          ? "משימת הזמנה מוכנה לתצוגה. tracking מלא יתחבר בהמשך בלי לשנות את ה-UI."
-          : "המשימה מוצגת כבר עכשיו בצורה נקייה: קישור הזמנה ושער התקדמות עדין. כשהמעקב המלא יופעל, אותו כרטיס יוכל לקבל סטטוס אמיתי בלי לבנות מחדש את החוויה."}
-      </p>
-      <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-3">
-        <div className="mb-2 flex items-center justify-between text-xs font-bold text-white/55">
-          <span>תלמידים שהצטרפו דרך ההזמנה</span>
-          <span>0/1</span>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-0 rounded-full bg-gradient-to-l from-cyan-300 to-amber-300" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function CommunityRecognition({
   placement = "dashboard",
   compact = false,
@@ -291,6 +245,11 @@ export default function CommunityRecognition({
   const totalHousePoints = useMemo(
     () => HOUSE_IDS.reduce((sum, houseId) => sum + (snapshot?.pulse.housePoints[houseId] || 0), 0),
     [snapshot],
+  );
+
+  const otherActivity = (snapshot?.pulse.forumActivity || 0) + (snapshot?.pulse.newsActivity || 0) + (snapshot?.pulse.libraryActivity || 0);
+  const hasPulse = Boolean(
+    (snapshot?.pulse.completedQuests || 0) || totalHousePoints || (snapshot?.pulse.greatHallMessages || 0) || otherActivity,
   );
 
   const handleCopy = useCallback(async (honoree: WeeklyHonoree) => {
@@ -366,7 +325,7 @@ export default function CommunityRecognition({
               )}
             </div>
 
-            {!compact && (
+            {!compact && hasPulse && (
               <div className="rounded-[1.6rem] border border-white/10 bg-black/20 p-4">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="text-right">
@@ -379,7 +338,7 @@ export default function CommunityRecognition({
                   <PulseMetric icon={ScrollText} label="משימות שהושלמו" value={snapshot?.pulse.completedQuests || 0} />
                   <PulseMetric icon={Flame} label="נקודות פעילות לבית" value={totalHousePoints} />
                   <PulseMetric icon={WandSparkles} label="האולם הגדול" value={snapshot?.pulse.greatHallMessages || 0} />
-                  <PulseMetric icon={Sparkles} label="פורומים / חדשות / ספרייה" value={(snapshot?.pulse.forumActivity || 0) + (snapshot?.pulse.newsActivity || 0) + (snapshot?.pulse.libraryActivity || 0)} />
+                  <PulseMetric icon={Sparkles} label="פורומים / חדשות / ספרייה" value={otherActivity} />
                 </div>
               </div>
             )}
@@ -387,17 +346,6 @@ export default function CommunityRecognition({
 
           <div className="grid gap-4">
             <WeeklyMaraudersMap trails={snapshot?.mapTrails || []} compact={compact} />
-            <InviteQuestCard compact={compact} />
-            {!compact && (
-              <div className="grid gap-2 sm:grid-cols-5">
-                {(snapshot?.mapTrails || []).map((trail) => (
-                  <Link key={trail.key} href={trail.href} className={`rounded-2xl border px-3 py-2 text-center transition-all hover:-translate-y-0.5 ${toneClasses(trail.tone)}`}>
-                    <div className="font-cinzel text-lg font-black">{trail.value}</div>
-                    <div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-white/55">{trail.label}</div>
-                  </Link>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       )}
