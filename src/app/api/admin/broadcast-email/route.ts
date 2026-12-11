@@ -3,6 +3,7 @@ import { createClient as createSupabaseAdminClient } from "@supabase/supabase-js
 import { createClient } from "@/utils/supabase/server";
 import { logAdminAudit } from "@/lib/adminAudit";
 import { isUnsortedHouse } from "@/lib/houses";
+import { fetchMemberEmails, withMemberEmails } from "@/lib/staffEmails";
 
 type BroadcastMode = "preview" | "test" | "send";
 type BroadcastAudience = "all" | "sorted" | "unsorted";
@@ -310,16 +311,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "צריך למלא גם נושא וגם גוף הודעה." }, { status: 400 });
     }
 
-    const { data: profileRows, error: recipientsError } = await supabase
-      .from("profiles")
-      .select("id, email, full_name, house")
-      .not("email", "is", null);
+    // profiles.email ריק מאז 11.12.2026. המיילים מגיעים מ-auth.users דרך פונקציה שבודקת הרשאת צוות.
+    const [{ data: profileRows, error: recipientsError }, { emails: memberEmails, error: emailsError }] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, house"),
+      fetchMemberEmails(supabase),
+    ]);
 
-    if (recipientsError) {
-      return NextResponse.json({ error: recipientsError.message }, { status: 500 });
+    if (recipientsError || emailsError) {
+      return NextResponse.json({ error: (recipientsError || emailsError)?.message }, { status: 500 });
     }
 
-    const profileRecipients = dedupeProfileRecipients((profileRows as RecipientRow[] | null) || []);
+    const profileRecipients = dedupeProfileRecipients(
+      withMemberEmails((profileRows as RecipientRow[] | null) || [], memberEmails),
+    );
     const authRecipientsResult = await fetchAuthRecipientsFromAdminApi();
     const mergedRecipients = mergeRecipients(profileRecipients, authRecipientsResult.recipients);
     const recipientSource = authRecipientsResult.enabled ? "profiles+auth" : "profiles-only";
@@ -330,7 +334,7 @@ export async function POST(request: Request) {
     const senderConfigured = Boolean(sender);
     const warning =
       !authRecipientsResult.enabled && profileRecipients.size <= 5
-        ? "נמצאו מעט מיילים ב-profiles.email. כדי להגיע לכל הרשומים, הוסף SUPABASE_SERVICE_ROLE_KEY או סנכרן auth.users לתוך profiles.email."
+        ? "נמצאו מעט מיילים של רשומים. בדוק שהפונקציה admin_list_member_emails קיימת במסד."
         : null;
 
     if (mode === "preview") {
