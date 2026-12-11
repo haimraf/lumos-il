@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search, ShieldAlert, ShieldX, Snowflake, UserCheck, X } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import type { AdminAuditInput } from "@/lib/adminAudit";
+import { fetchMemberEmails, withMemberEmails } from "@/lib/staffEmails";
 
 const HOUSE_COLORS: Record<string, string> = {
     Gryffindor: "#ef4444",
@@ -268,17 +269,28 @@ export default function ModerationTab({
         if (!searchTerm.trim()) return;
 
         setLoading(true);
+        const term = searchTerm.trim();
+        // המיילים נמצאים רק ב-auth.users, אז חיפוש לפי מייל עובר דרך הפונקציה של הצוות.
+        const { emails } = await fetchMemberEmails(supabase);
+        const lowerTerm = term.toLowerCase();
+        const idsByEmail = Array.from(emails.entries())
+            .filter(([, email]) => email.toLowerCase().includes(lowerTerm))
+            .map(([id]) => id)
+            .slice(0, 8);
+        const filters = [`full_name.ilike.%${term}%`];
+        if (idsByEmail.length > 0) filters.push(`id.in.(${idsByEmail.join(",")})`);
+
         const { data, error } = await supabase
             .from("profiles")
-            .select("id, full_name, email, status, ban_reason, ban_expires_at, house, role, is_ghost")
-            .or(`full_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%`)
+            .select("id, full_name, status, ban_reason, ban_expires_at, house, role, is_ghost")
+            .or(filters.join(","))
             .limit(8);
 
         if (error) {
             sendOwl("תקלה בחיפוש", "לא הצלחתי להביא את תוצאות החיפוש כרגע.", "error");
             setUsers([]);
         } else {
-            setUsers((data || []) as ModerationUser[]);
+            setUsers(withMemberEmails((data || []) as ModerationUser[], emails));
         }
 
         setLoading(false);

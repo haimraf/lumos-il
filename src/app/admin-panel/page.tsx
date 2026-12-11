@@ -41,6 +41,7 @@ import { sanitizeHtml } from "@/utils/sanitize";
 import { getHouseDisplayIcon, getHouseDisplayLabel, isUnsortedHouse } from "@/lib/houses";
 import { getNewsArticlePath } from "@/lib/seo";
 import { getContactTopicLabel } from "@/lib/contactTopics";
+import { fetchMemberEmails, withMemberEmails } from "@/lib/staffEmails";
 import {
     appendContactReplyEntry,
     buildDefaultContactReplyBody,
@@ -622,7 +623,9 @@ export default function AdminPanel() {
             if (row.house && points[row.house] !== undefined) points[row.house] += row.points_contributed || 0;
         });
         setHousePoints(points);
-        setAllProfiles(profilesData || []);
+        // המיילים לא נשמרים בפרופילים; הצוות מקבל אותם מהמסד דרך פונקציה שבודקת הרשאת צוות.
+        const { emails: memberEmails } = await fetchMemberEmails(supabase);
+        setAllProfiles(withMemberEmails(profilesData || [], memberEmails));
         } catch {
             // Fetch failed — admin panel will show stale data until next refresh
         }
