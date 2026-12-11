@@ -5,7 +5,7 @@ import { ChevronRight, Clock, ScrollText, User } from "lucide-react";
 import NewsArticleEngagement from "@/components/news/NewsArticleEngagement";
 import { createClient } from "@/utils/supabase/server";
 import { sanitizeHtml } from "@/utils/sanitize";
-import { getNewsArticlePath, getNewsArticleUrl, withCanonical } from "@/lib/seo";
+import { getNewsArticlePath, getNewsArticleUrl, withCanonical, htmlToPlainText } from "@/lib/seo";
 
 type NewsArticle = {
   id: string;
@@ -32,9 +32,7 @@ type PageProps = {
   params: Promise<{ id: string }>;
 };
 
-function stripHtml(html: string) {
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
+const stripHtml = htmlToPlainText;
 
 function truncate(text: string, length: number) {
   if (text.length <= length) return text;

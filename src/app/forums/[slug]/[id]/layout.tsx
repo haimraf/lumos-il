@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@/utils/supabase/server";
-import { getCanonicalUrl } from "@/lib/seo";
+import { getCanonicalUrl, htmlToPlainText } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string; id: string }>;
@@ -15,9 +15,7 @@ function normalizeProfile(profile: ThreadProfile): ThreadProfileRow | null {
   return Array.isArray(profile) ? profile[0] ?? null : profile;
 }
 
-function stripHtml(value: string | null | undefined) {
-  return String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
+const stripHtml = htmlToPlainText;
 
 async function getThread(slug: string, id: string) {
   const supabase = await createClient();
