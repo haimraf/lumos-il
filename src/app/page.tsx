@@ -11,7 +11,7 @@ import {
   Sparkles, Mail, ArrowRight, X, Lock,
   ScrollText, Wand2, Volume2, VolumeX, KeyRound, ChevronDown,
   MessageSquare, BookOpen, ShoppingBag, HelpCircle, GraduationCap,
-  Map, Zap, Bell, Swords, Tv
+  Map, Swords, Tv
 } from "lucide-react";
 import { useUIState } from "@/context/UIContext";
 import HotTopicsTeaser from "@/components/HotTopicsTeaser";
@@ -642,55 +642,12 @@ export default function Home() {
         </section>
 
         {/* ══════════════════════════════════════
-                    FAQ ANNOUNCEMENT BANNER
-                ══════════════════════════════════════ */}
-        <section className="relative z-10 px-4 max-w-5xl mx-auto -mt-4 mb-4" aria-label="ספר השאלות והתשובות של הטירה">
-          <button type="button" onClick={() => setIsModalOpen(true)}
-            aria-haspopup="dialog" aria-expanded={isModalOpen} aria-controls="landing-auth-dialog"
-            aria-label="פתיחת הרשמה כדי לגלות את ספר השאלות והתשובות של הטירה" className="group block w-full text-right">
-            <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-l from-amber-900/25 via-amber-950/20 to-[#020617]/80 p-5 md:p-6 transition-all duration-500 hover:border-amber-400/50 hover:shadow-[0_0_40px_rgba(245,158,11,0.12)]">
-              {/* glow blob */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_50%,rgba(245,158,11,0.07),transparent_65%)] pointer-events-none" />
-              <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
-
-              <div className="relative flex items-center gap-4 md:gap-6">
-                {/* icon */}
-                <div className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.15)] group-hover:shadow-[0_0_30px_rgba(245,158,11,0.25)] transition-all">
-                  <HelpCircle size={24} className="text-amber-400" />
-                </div>
-
-                {/* text */}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/25 font-cinzel text-[9px] text-amber-400 uppercase tracking-[0.3em]">
-                      <Zap size={8} className="fill-amber-400" /> חדש בטירה
-                    </span>
-                    <Bell size={12} className="text-amber-500/40 animate-pulse" />
-                  </div>
-                  <h3 className="font-cinzel font-black text-sm md:text-base text-white group-hover:text-amber-300 transition-colors">
-                    פתחנו את ספר שאלות ותשובות הטירה!
-                  </h3>
-                  <p className="font-crimson text-white/40 text-sm md:text-base leading-snug mt-0.5">
-                    כל הפיצ&apos;רים, הקסמים, בחינות O.W.L ו-N.E.W.T, ושאר סודות הטירה • במקום אחד
-                  </p>
-                </div>
-
-                {/* cta */}
-                <div className="shrink-0 flex items-center gap-1.5 font-cinzel text-[10px] uppercase tracking-widest text-amber-400/60 group-hover:text-amber-300 transition-colors">
-                  לגלות <ArrowRight size={12} className="rotate-180 group-hover:-translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </div>
-          </button>
-        </section>
-
-        {/* ══════════════════════════════════════
                     FEATURE CARDS • מה יש פה
                 ══════════════════════════════════════ */}
         <section className="relative z-10 py-12 px-4 max-w-5xl mx-auto" aria-label="מה מחכה לכם בטירה">
           <div className="text-center mb-10">
             <h2 className="font-cinzel text-2xl md:text-4xl font-black text-white mb-2">מה מחכה לכם בטירה</h2>
-            <p className="text-white/30 font-crimson text-lg italic">עולם שלם של קסם, קהילה ואהבה לסדרה</p>
+            <p className="text-white/60 font-crimson text-lg italic">עולם שלם של קסם, קהילה ואהבה לסדרה</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {[
@@ -701,7 +658,6 @@ export default function Home() {
                 href: "/forums",
                 color: "text-amber-400",
                 glow: "rgba(245,158,11,0.08)",
-                badge: null,
               },
               {
                 icon: BookOpen,
@@ -710,7 +666,6 @@ export default function Home() {
                 href: "/library",
                 color: "text-blue-400",
                 glow: "rgba(37,99,235,0.08)",
-                badge: null,
               },
               {
                 icon: Map,
@@ -719,7 +674,6 @@ export default function Home() {
                 href: "/map",
                 color: "text-teal-400",
                 glow: "rgba(20,184,166,0.08)",
-                badge: null,
               },
               {
                 icon: GraduationCap,
@@ -728,7 +682,6 @@ export default function Home() {
                 href: "/exams/owl",
                 color: "text-purple-400",
                 glow: "rgba(139,92,246,0.08)",
-                badge: "חדש",
               },
               {
                 icon: ShoppingBag,
@@ -737,7 +690,6 @@ export default function Home() {
                 href: "/shop",
                 color: "text-emerald-400",
                 glow: "rgba(5,150,105,0.08)",
-                badge: null,
               },
               {
                 icon: HelpCircle,
@@ -746,7 +698,6 @@ export default function Home() {
                 href: "/faq",
                 color: "text-rose-400",
                 glow: "rgba(244,63,94,0.08)",
-                badge: "חדש",
               },
               {
                 icon: Swords,
@@ -755,25 +706,19 @@ export default function Home() {
                 href: "/arena",
                 color: "text-orange-400",
                 glow: "rgba(251,146,60,0.08)",
-                badge: "חדש",
               },
-            ].map(({ icon: Icon, title, desc, color, glow, badge }) => (
+            ].map(({ icon: Icon, title, desc, color, glow }) => (
               <button key={title} type="button" onClick={() => setIsModalOpen(true)}
                 aria-haspopup="dialog" aria-expanded={isModalOpen} aria-controls="landing-auth-dialog"
                 aria-label={`פתיחת הרשמה כדי לגשת אל ${title}`}
                 className="feature-card group rounded-2xl p-6 flex flex-col gap-4 relative overflow-hidden text-right cursor-pointer active:scale-[0.98] transition-transform">
-                {badge && (
-                  <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/20 font-cinzel text-[8px] text-amber-400 uppercase tracking-wider">
-                    {badge}
-                  </span>
-                )}
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
                   style={{ background: glow }}>
                   <Icon size={22} className={color} />
                 </div>
                 <div>
                   <h3 className={`font-cinzel font-black text-base mb-1 transition-colors text-white group-hover:${color}`}>{title}</h3>
-                  <p className="text-white/35 text-sm font-crimson leading-relaxed">{desc}</p>
+                  <p className="text-white/65 text-sm font-crimson leading-relaxed">{desc}</p>
                 </div>
                 <div className={`flex items-center gap-1 text-xs font-cinzel uppercase tracking-widest ${color} opacity-0 group-hover:opacity-100 transition-opacity mt-auto`}>
                   <Lock size={10} /> להצטרף ולגלות
