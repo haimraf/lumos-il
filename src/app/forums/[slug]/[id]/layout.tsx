@@ -21,12 +21,23 @@ function stripHtml(value: string | null | undefined) {
 
 async function getThread(slug: string, id: string) {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("threads")
-    .select("title, content, created_at, profiles(full_name)")
-    .eq("id", id)
-    .maybeSingle();
-  return { data: data as ThreadRow | null, slug, id };
+  // לטבלת threads אין עמודת content: התוכן של האשכול הוא ההודעה הראשונה ב-forum_posts.
+  const [{ data }, { data: firstPost }] = await Promise.all([
+    supabase
+      .from("threads")
+      .select("title, created_at, profiles(full_name)")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("forum_posts")
+      .select("content")
+      .eq("thread_id", id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const thread = data ? ({ ...(data as ThreadRow), content: firstPost?.content ?? null } as ThreadRow) : null;
+  return { data: thread, slug, id };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; id: string }> }): Promise<Metadata> {

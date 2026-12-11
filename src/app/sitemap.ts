@@ -11,7 +11,8 @@ const BASE = "https://lumos-il.co.il";
 
 type ThreadSitemapRow = {
   id: string;
-  updated_at: string | null;
+  created_at: string | null;
+  last_activity_at: string | null;
   forums: { slug: string | null }[] | { slug: string | null } | null;
 };
 
@@ -22,13 +23,13 @@ type NewsSitemapRow = {
 
 type StorySitemapRow = {
   id: string;
-  updated_at: string | null;
+  created_at: string | null;
 };
 
 type ChapterSitemapRow = {
   story_id: string;
   order_index: number;
-  updated_at: string | null;
+  created_at: string | null;
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -61,11 +62,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
 
   const [{ data: forums }, { data: threads }, { data: newsArticles }, { data: stories }, { data: chapters }, liveEvents] = await Promise.all([
-    supabase.from("forums").select("slug, updated_at"),
+    supabase.from("forums").select("slug, created_at"),
     supabase
       .from("threads")
-      .select("id, forum_id, updated_at, forums(slug)")
-      .order("updated_at", { ascending: false })
+      .select("id, forum_id, created_at, last_activity_at, forums(slug)")
+      .order("created_at", { ascending: false })
       .limit(500),
     supabase
       .from("news")
@@ -74,14 +75,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .limit(200),
     supabase
       .from("stories")
-      .select("id, updated_at")
+      .select("id, created_at")
       .eq("is_published", true)
-      .order("updated_at", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(300),
     supabase
       .from("chapters")
-      .select("story_id, order_index, updated_at")
-      .order("updated_at", { ascending: false })
+      .select("story_id, order_index, created_at")
+      .order("created_at", { ascending: false })
       .limit(1000),
     fetchLiveEventCatalog(supabase),
   ]);
@@ -105,7 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const forumRoutes: MetadataRoute.Sitemap = (forums || []).map(f => ({
     url: `${BASE}/forums/${f.slug}`,
-    lastModified: f.updated_at ? new Date(f.updated_at) : new Date(),
+    lastModified: f.created_at ? new Date(f.created_at) : new Date(),
     changeFrequency: "daily" as const,
     priority: 0.8,
   }));
@@ -115,7 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     return {
     url: `${BASE}/forums/${forumSlug}/${t.id}`,
-    lastModified: t.updated_at ? new Date(t.updated_at) : new Date(),
+    lastModified: new Date(t.last_activity_at || t.created_at || Date.now()),
     changeFrequency: "daily" as const, // עודכן מ-weekly ל-daily
     priority: 0.8, // עודכן מ-0.6 ל-0.8
   }}).filter((route) => !route.url.includes("undefined"));
@@ -129,14 +130,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const storyRoutes: MetadataRoute.Sitemap = ((stories || []) as StorySitemapRow[]).map((s) => ({
     url: `${BASE}/library/${s.id}`,
-    lastModified: s.updated_at ? new Date(s.updated_at) : new Date(),
+    lastModified: s.created_at ? new Date(s.created_at) : new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.75,
   }));
 
-  const chapterRoutes: MetadataRoute.Sitemap = ((chapters || []) as ChapterSitemapRow[]).map((c) => ({
+  // מדיניות ה-RLS של chapters מאפשרת לקרוא גם פרקים של סיפורים לא מפורסמים, אז מסננים לפי הסיפורים המפורסמים.
+  const publishedStoryIds = new Set(((stories || []) as StorySitemapRow[]).map((s) => s.id));
+  const chapterRoutes: MetadataRoute.Sitemap = ((chapters || []) as ChapterSitemapRow[])
+    .filter((c) => publishedStoryIds.has(c.story_id))
+    .map((c) => ({
     url: `${BASE}/library/${c.story_id}/${c.order_index}`,
-    lastModified: c.updated_at ? new Date(c.updated_at) : new Date(),
+    lastModified: c.created_at ? new Date(c.created_at) : new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));

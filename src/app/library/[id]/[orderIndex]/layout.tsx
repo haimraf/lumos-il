@@ -16,7 +16,7 @@ type ChapterStory = ChapterStoryRow | ChapterStoryRow[] | null;
 type ChapterRow = {
   title?: string | null;
   content?: string | null;
-  updated_at?: string | null;
+  created_at?: string | null;
   stories?: ChapterStory;
 };
 
@@ -32,7 +32,7 @@ async function getChapter(id: string, orderIndex: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("chapters")
-    .select("title, content, updated_at, stories(title, cover_url)")
+    .select("title, content, created_at, stories(title, cover_url)")
     .eq("story_id", id)
     .eq("order_index", Number(orderIndex))
     .maybeSingle();
@@ -108,7 +108,7 @@ export default async function ChapterLayout({ children, params }: Props) {
       name: "LUMOS IL",
       url: "https://lumos-il.co.il",
     },
-    ...(chapter?.updated_at ? { dateModified: chapter.updated_at } : {}),
+    ...(chapter?.created_at ? { datePublished: chapter.created_at } : {}),
   };
 
   return (
