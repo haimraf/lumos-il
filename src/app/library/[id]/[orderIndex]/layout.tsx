@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { getCanonicalUrl } from "@/lib/seo";
 
@@ -30,12 +31,16 @@ function stripHtml(value: string | null | undefined) {
 
 async function getChapter(id: string, orderIndex: string) {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("chapters")
     .select("title, content, created_at, stories(title, cover_url)")
     .eq("story_id", id)
     .eq("order_index", Number(orderIndex))
     .maybeSingle();
+
+  // 404 רק כשהשאילתה הצליחה ובאמת אין פרק כזה, לא כשבסיס הנתונים נכשל לרגע.
+  // 22P02 = מזהה סיפור או מספר פרק בפורמט לא תקין, שגם הוא בעצם "אין כזה פרק".
+  if ((!error && !data) || error?.code === "22P02") notFound();
 
   return (data as ChapterRow | null) || null;
 }
