@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
+import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 import { getMagicFingerprint, hasStickyMarker, plantStickyMarker } from "@/utils/magic-fingerprint";
 import HouseCupLeaderboard from "@/components/HouseCupLeaderboard";
@@ -10,7 +11,7 @@ import {
   Sparkles, Mail, ArrowRight, X, Lock,
   ScrollText, Wand2, Volume2, VolumeX, KeyRound, ChevronDown,
   MessageSquare, BookOpen, ShoppingBag, HelpCircle, GraduationCap,
-  Map, Zap, Bell, Swords
+  Map, Zap, Bell, Swords, Tv
 } from "lucide-react";
 import { useUIState } from "@/context/UIContext";
 import HotTopicsTeaser from "@/components/HotTopicsTeaser";
@@ -612,6 +613,32 @@ export default function Home() {
               raise and never answer: when was any of this? */}
           <CastlePulse />
           <div className="magic-divider w-full mt-16" />
+        </section>
+
+        {/* ══════════════════════════════════════
+                    HBO SERIES • קישור יחיד לעמוד הסדרה (ציבורי, בלי הרשמה)
+                ══════════════════════════════════════ */}
+        <section className="relative z-10 px-4 max-w-5xl mx-auto -mt-4 mb-4" aria-label="סדרת הארי פוטר של HBO">
+          <Link href="/series" className="group block w-full text-right">
+            <div className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-l from-amber-900/25 via-amber-950/20 to-[#020617]/80 p-5 md:p-6 transition-all duration-500 hover:border-amber-400/50 hover:shadow-[0_0_40px_rgba(245,158,11,0.12)]">
+              <div className="relative flex items-center gap-4 md:gap-6">
+                <div className="shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                  <Tv size={24} className="text-amber-400" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-cinzel font-black text-sm md:text-base text-white group-hover:text-amber-300 transition-colors">
+                    הסדרה של HBO עולה ב-25 בדצמבר
+                  </h3>
+                  <p className="font-crimson text-white/40 text-sm md:text-base leading-snug mt-0.5">
+                    מתי עולה כל פרק בישראל, ואיפה מדברים עליו בלי ספוילרים
+                  </p>
+                </div>
+                <div className="shrink-0 flex items-center gap-1.5 font-cinzel text-[10px] uppercase tracking-widest text-amber-400/60 group-hover:text-amber-300 transition-colors">
+                  ללוח הפרקים <ArrowRight size={12} className="rotate-180 group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </div>
+          </Link>
         </section>
 
         {/* ══════════════════════════════════════
